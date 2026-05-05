@@ -48,6 +48,22 @@ composer install
 | POST | `/api/accounts/{accountNumber}/withdraw` | Retrait sur un compte (body: `{"amount": 500}`) |
 | GET | `/api/accounts/{accountNumber}/statement` | Obtenir le relevé mensuel du compte |
 
+## Documentation API (Swagger/OpenAPI)
+L'API est documentée au format OpenAPI 3.0.0.
+
+### Installation du générateur
+```bash
+composer require zircote/swagger-php:^3.0 doctrine/annotations:^1.14 --dev
+```
+
+### Génération de la spécification
+```bash
+./vendor/bin/openapi --format json --output ./swagger/swagger.json src
+```
+
+### Utilisation
+Importer le fichier `swagger/swagger.json` dans Swagger Editor, Postman ou Swagger UI.
+
 ## Tests
 ### Test via commande Symfony
 ```bash

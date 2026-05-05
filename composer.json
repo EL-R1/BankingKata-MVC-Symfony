@@ -63,5 +63,9 @@
             "allow-contrib": false,
             "require": "6.4.*"
         }
+    },
+    "require-dev": {
+        "doctrine/annotations": "^1.13",
+        "zircote/swagger-php": "^3.0"
     }
 }

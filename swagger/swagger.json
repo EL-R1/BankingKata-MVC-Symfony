@@ -1,0 +1,279 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "BankingKata API",
+        "description": "API RESTful pour la gestion de comptes bancaires (Symfony MVC)",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/accounts/current": {
+            "post": {
+                "summary": "Créer un compte courant",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateCurrentAccountRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Compte créé avec succès"
+                    },
+                    "400": {
+                        "description": "Erreur de validation"
+                    }
+                }
+            }
+        },
+        "/api/accounts/savings": {
+            "post": {
+                "summary": "Créer un livret d'épargne",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateSavingsAccountRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Livret créé avec succès"
+                    },
+                    "400": {
+                        "description": "Erreur de validation"
+                    }
+                }
+            }
+        },
+        "/api/accounts/{accountNumber}/deposit": {
+            "post": {
+                "summary": "Effectuer un dépôt sur un compte",
+                "parameters": [
+                    {
+                        "name": "accountNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransactionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Dépôt effectué avec succès"
+                    },
+                    "400": {
+                        "description": "Erreur de validation"
+                    },
+                    "404": {
+                        "description": "Compte non trouvé"
+                    }
+                }
+            }
+        },
+        "/api/accounts/{accountNumber}/withdraw": {
+            "post": {
+                "summary": "Effectuer un retrait sur un compte",
+                "parameters": [
+                    {
+                        "name": "accountNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransactionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Retrait effectué avec succès"
+                    },
+                    "400": {
+                        "description": "Fonds insuffisants ou erreur de validation"
+                    },
+                    "404": {
+                        "description": "Compte non trouvé"
+                    }
+                }
+            }
+        },
+        "/api/accounts/{accountNumber}/statement": {
+            "get": {
+                "summary": "Obtenir le relevé mensuel d'un compte",
+                "parameters": [
+                    {
+                        "name": "accountNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Relevé du compte",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StatementDTO"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Compte non trouvé"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BankAccountDTO": {
+                "properties": {
+                    "accountNumber": {
+                        "type": "string",
+                        "example": "ACC001"
+                    },
+                    "accountType": {
+                        "type": "string",
+                        "example": "Current Account"
+                    },
+                    "balance": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 500
+                    },
+                    "overdraftLimit": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 100
+                    },
+                    "depositCap": {
+                        "type": "number",
+                        "format": "float",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "CreateCurrentAccountRequest": {
+                "properties": {
+                    "accountNumber": {
+                        "type": "string",
+                        "example": "ACC001"
+                    },
+                    "overdraftLimit": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 100
+                    }
+                },
+                "type": "object"
+            },
+            "CreateSavingsAccountRequest": {
+                "properties": {
+                    "accountNumber": {
+                        "type": "string",
+                        "example": "ACC002"
+                    },
+                    "depositCap": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 22950
+                    }
+                },
+                "type": "object"
+            },
+            "OperationDTO": {
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "deposit",
+                            "withdraw"
+                        ]
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 500
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-05-04 18:27:19"
+                    }
+                },
+                "type": "object"
+            },
+            "StatementDTO": {
+                "properties": {
+                    "accountType": {
+                        "type": "string",
+                        "example": "Current Account"
+                    },
+                    "balance": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 500
+                    },
+                    "operations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OperationDTO"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TransactionRequest": {
+                "properties": {
+                    "amount": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 500
+                    }
+                },
+                "type": "object"
+            },
+            "OperationType": {
+                "description": "Type d'opération bancaire",
+                "type": "string",
+                "enum": [
+                    "deposit",
+                    "withdraw"
+                ]
+            }
+        }
+    }
+}
